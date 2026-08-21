@@ -1,0 +1,1 @@
+import{RULESET_VERSION,type LifeEventDraft,type SimCommand}from'../domain/index.ts';export function eventDraft(command:SimCommand,kind:LifeEventDraft['kind'],payload:Record<string,unknown>):LifeEventDraft{return{kind,sourceSurface:command.sourceSurface,occurredAt:command.occurredAt??new Date(0).toISOString(),rulesetVersion:RULESET_VERSION,payload}}

@@ -1,0 +1,6 @@
+import { Panel } from '../common/Panel';
+import type { DashboardViewModel } from '../../lib/view-model';
+import { Briefcase, CheckCircle, Gauge, Smiley } from '@phosphor-icons/react';
+export function CareerPanel({ career, designPreview = false }: { career: DashboardViewModel['career']; designPreview?: boolean }) {
+  return <Panel title="CAREER" className="career-panel">{career ? <><div className="career-heading"><span className="career-icon" aria-hidden="true"><Briefcase size={30} weight="duotone" /></span><div><h3>{career.title}</h3>{career.organisation ? <strong>at {career.organisation}</strong> : null}{designPreview ? <small>Excellent Performance · Preview metadata</small> : null}</div></div><div className="career-metrics"><div><span><Smiley size={20} weight="duotone" />Ideal Mood</span><strong>{career.idealMood ?? 'Not recorded'}</strong></div><div><span><Gauge size={20} weight="duotone" />Performance</span><strong>{career.performance == null ? 'Not recorded' : `${Math.round(career.performance)}%`}</strong></div><div><span><CheckCircle size={20} weight="duotone" />Daily Task</span><strong>{career.dailyTask ?? 'Not recorded'}</strong></div></div></> : <p className="empty-state">No career recorded.</p>}</Panel>;
+}

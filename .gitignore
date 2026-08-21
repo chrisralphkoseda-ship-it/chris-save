@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+build/
+.gradle/
+*.tsbuildinfo
+*.apk
+*.aab
+.env
+.env.*
+!.env.example
+.vercel/
+coverage/
+test-results/
+playwright-report/
+*.log
