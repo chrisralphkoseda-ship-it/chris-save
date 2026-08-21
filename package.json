@@ -1,7 +1,14 @@
 {
-  "name": "chris-save",
+  "name": "chris-save-sim-live",
   "private": true,
+  "packageManager": "pnpm@10.34.5",
   "scripts": {
-    "build": "cd apps/web && npm install && npm run build"
+    "dev": "node scripts/start-web-dev.mjs",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "verify:workspace": "node scripts/verify-workspace.mjs",
+    "verify:edge": "node scripts/sync-edge-shared.mjs --check",
+    "verify:mcp-domain": "node scripts/sync-mcp-domain.mjs --check"
   }
 }

@@ -1,0 +1,1 @@
+import type{CanonicalNeedKey,SimState}from'../domain/index.ts';export function setNeed(state:SimState,need:CanonicalNeedKey,value:number,confidence:number,at:string):SimState{if(!Number.isFinite(value)||value<0||value>100)throw new RangeError('Need value must be between 0 and 100');return{...state,needs:{...state.needs,[need]:{value,confidence,lastUpdated:at}}}}
