@@ -37,12 +37,14 @@ Never expose service-role keys, JWT signing secrets, OAuth client secrets, refre
 ## Database preview
 
 1. Obtain and state the Supabase branch cost; receive explicit confirmation.
-2. Create a development branch from production. Production data is not copied, so create only synthetic dedicated test identities.
+2. Create a development branch from production. Production data is not copied, so create only synthetic dedicated test identities. If the provider reports that branching requires a higher plan, stop: do not upgrade billing or substitute a new project without separate explicit approval.
 3. Apply `20260821090000_mcp_planner_and_rpc_hardening.sql` to the branch through the migration API.
 4. Confirm migration version and introspect function privileges, receipt tables, indexes, triggers, and RLS.
 5. Re-run security and performance advisors. Expected: public definer warnings and missing planner FK index disappear. Leaked-password protection remains a production dashboard action.
 6. Test: two users (where schema permits), foreign planner ids, caller `userId/sourceSurface`, create replay/same-key-different-body conflict, concurrent completion replay, recent/stale deletion token, export visibility, and cascades.
 7. Never merge the branch until matching web/MCP previews use it and all gates pass.
+
+Current gate result, 2026-08-21: the quoted branch cost was `$0.01344/hour` and was explicitly approved, but Supabase rejected creation before provisioning or charging because development branching requires the Pro plan or above. No development branch exists. A disposable native PostgreSQL 17.6 harness subsequently applied all 14 migrations and passed synthetic two-user RLS, planner idempotency/source, cross-owner denial, same-key concurrency, token-freshness, and 16-direct-FK deletion-cascade checks twice after correcting a one-second test-boundary defect. This is useful migration evidence but does not replace Supabase Auth, PostgREST, Realtime, Storage, advisors, or matched-preview testing. The remaining safe choices are explicit approval for a Supabase plan change or explicit approval to create a separate isolated project.
 
 ## Edge preview
 
