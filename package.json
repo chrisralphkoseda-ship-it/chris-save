@@ -1,6 +1,7 @@
 {
   "name": "chris-save-sim-live",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "node scripts/start-web-dev.mjs",

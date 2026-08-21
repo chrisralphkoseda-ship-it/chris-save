@@ -32,7 +32,7 @@ export function LiveDashboard() {
       <SkillsPanel skills={vm.skills} />
       <CareerPanel career={vm.career} designPreview={designPreview} />
       <UpcomingPanel upcoming={vm.upcoming} designPreview={designPreview} />
-      <div className="dashboard-controls"><QuickLog designPreview={designPreview} /><AdvancedControlPanel stateVersion={vm.stateVersion} designPreview={designPreview} /></div>
+      <div className="dashboard-controls"><QuickLog stateVersion={vm.stateVersion} designPreview={designPreview} /><AdvancedControlPanel stateVersion={vm.stateVersion} designPreview={designPreview} /></div>
     </div>
   );
 }

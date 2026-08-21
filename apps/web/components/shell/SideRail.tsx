@@ -22,7 +22,7 @@ const navItems = [
   ['Settings', '/settings', GearSix]
 ] as const;
 
-export function SideRail() {
+export function SideRail({ demoSection = null }: { demoSection?: string | null }) {
   const { state, status, designPreview } = useLiveSim();
   const pathname = usePathname();
   const world = state?.profile?.currentWorld;
@@ -37,12 +37,15 @@ export function SideRail() {
         </div>
       </div>
       <nav className="side-nav">
-        {navItems.map(([label, href, Icon]) => (
-          <Link className={pathname === href ? 'side-nav__item side-nav__item--active' : 'side-nav__item'} href={href} key={href}>
+        {navItems.map(([label, href, Icon]) => {
+          const section = href === '/dashboard' ? null : href.slice(1);
+          const destination = designPreview ? (section ? `/demo?section=${section}` : '/demo') : href;
+          const active = designPreview ? pathname === '/demo' && demoSection === section : pathname === href;
+          return <Link className={active ? 'side-nav__item side-nav__item--active' : 'side-nav__item'} href={destination} key={href}>
             <Icon className="side-nav__icon" size={20} weight="duotone" aria-hidden="true" />
             <span>{label}</span>
-          </Link>
-        ))}
+          </Link>;
+        })}
       </nav>
       <div className="rail-world" data-live-status={status}>
         <GlobeHemisphereWest size={25} weight="duotone" aria-hidden="true" />

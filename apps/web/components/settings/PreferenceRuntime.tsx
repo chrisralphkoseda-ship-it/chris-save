@@ -16,6 +16,7 @@ export function applyPreferenceDom(preferences: PreferenceRecord) {
   root.dataset.reduceMotion = model.reduceMotion;
   root.style.setProperty('--account-accent', model.themeColor);
   root.style.colorScheme = model.theme;
+  try { window.localStorage.setItem('chris-save-appearance-v1', JSON.stringify(preferences)); } catch { /* Appearance caching is optional. */ }
 }
 
 export function PreferenceRuntime({ disabled = false }: { disabled?: boolean }) {

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getBrowserSupabaseClient } from '../../lib/auth';
-import { PUBLIC_CHATGPT_APPS_URL, PUBLIC_MCP_SERVER_URL } from '../../lib/public-config';
+import { PUBLIC_BUILD_SHA, PUBLIC_CHATGPT_APPS_URL, PUBLIC_MCP_SERVER_URL } from '../../lib/public-config';
 import { Panel } from '../common/Panel';
 import { DESIGN_PREVIEW_WRITE_MESSAGE } from '../../lib/design-preview';
 import { useLiveSim } from '../live/LiveSimProvider';
@@ -42,7 +42,7 @@ export function SettingsPanel({ state, designPreview = false }: { state: any; de
       <div className="account-goals"><strong>Active goals</strong>{account?.goals.filter((goal) => goal.status === 'active').length ? <ol>{account.goals.filter((goal) => goal.status === 'active').map((goal) => <li key={goal.id}>{goal.title}</li>)}</ol> : <p>No account goals recorded yet.</p>}</div>
     </Panel>
     <Panel title="AVATAR STUDIO" className="detail-panel settings-avatar-panel">
-      <div className="settings-avatar-launch"><span><PencilSimple size={24} weight="duotone"/></span><div><h2>Shape the whole Sim</h2><p>Face, hair, body, clothing, saved outfits, name, career, and identity now live in one versioned studio.</p><small>Current revision: {account?.avatar?.currentRevision ?? (designPreview ? 7 : 0)}</small></div><Link href="/sim">Open Avatar Studio</Link></div>
+      <div className="settings-avatar-launch"><span><PencilSimple size={24} weight="duotone"/></span><div><h2>Shape the whole Sim</h2><p>Face, hair, body, clothing, saved outfits, name, career, and identity now live in one versioned studio.</p><small>Current revision: {account?.avatar?.currentRevision ?? (designPreview ? 7 : 0)}</small></div><Link href={designPreview ? '/demo?section=sim' : '/sim'}>Open Avatar Studio</Link></div>
     </Panel>
     <Panel title="CHATGPT CONNECTION" className="detail-panel chatgpt-connect-panel">
       <div className="chatgpt-connect-heading"><span><OpenAiLogo size={27} weight="duotone"/></span><div><h2>Bring your Sim into ChatGPT</h2><p>Read your current save, preview a natural-language life update, then apply it only after you confirm.</p></div></div>
@@ -58,6 +58,7 @@ export function SettingsPanel({ state, designPreview = false }: { state: any; de
         <div><dt>State version</dt><dd>{designPreview ? 'Not active' : Number.isInteger(state?.stateVersion) ? state.stateVersion : 'Unavailable'}</dd></div>
         <div><dt>Realtime</dt><dd>{designPreview ? 'Disabled in design preview' : 'Supabase canonical state'}</dd></div>
         <div><dt>Write policy</dt><dd>{designPreview ? DESIGN_PREVIEW_WRITE_MESSAGE : 'Validated command API only'}</dd></div>
+        <div><dt>Build</dt><dd><code>{PUBLIC_BUILD_SHA.slice(0, 12)}</code></dd></div>
       </dl>
       <button className="command-primary settings-signout" type="button" disabled={designPreview||busy} onClick={signOut}>{busy ? 'Signing out…' : designPreview ? 'Sign-out unavailable in preview' : 'Sign out'}</button>
     </Panel>

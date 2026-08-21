@@ -221,7 +221,7 @@ export function AvatarStudio({ vm, state, designPreview = false }: { vm: Dashboa
       <h1><span>My Sim</span><b>/</b>Avatar Studio</h1>
       <div className={`avatar-save-indicator ${dirty ? 'is-dirty' : ''}`}>{dirty ? <WarningCircle size={20} weight="fill"/> : <CheckCircle size={20} weight="fill"/>}<div><strong>{statusText}</strong><span>{savedTime ? `Today, ${savedTime}` : 'Private account save'}</span></div></div>
       <details className="avatar-version-menu"><summary><ArrowCounterClockwise size={21} weight="duotone"/><span><strong>Version {revision}</strong><small>{dirty ? 'Editing' : 'Saved'}</small></span><CaretDown size={14}/></summary><div>{revisions.length ? revisions.map((item) => <p key={item.id}><b>Version {item.revision}</b><span>{item.sourceSurface === 'CHATGPT_MCP' ? 'ChatGPT' : item.sourceSurface === 'WEB' ? 'Web' : 'System'} · state {item.stateVersion}</span></p>) : <p><span>No saved revisions yet.</span></p>}</div></details>
-      <Link className="avatar-chatgpt-status" href="/settings"><OpenAiLogo size={24} weight="duotone"/><span><strong>ChatGPT connected</strong><small>Changes sync through the same save.</small></span></Link>
+      <Link className="avatar-chatgpt-status" href={designPreview ? '/demo?section=settings' : '/settings'}><OpenAiLogo size={24} weight="duotone"/><span><strong>{designPreview ? 'ChatGPT connection preview' : 'ChatGPT connection'}</strong><small>{designPreview ? 'Sign in to authorise the connector.' : 'Changes use the same canonical save.'}</small></span></Link>
     </header>
 
     <aside className="avatar-identity-summary">
