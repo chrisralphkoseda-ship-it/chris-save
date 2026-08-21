@@ -5,6 +5,7 @@ import { CommandResultToast } from './CommandResultToast';
 import { SlidersHorizontal, X } from '@phosphor-icons/react';
 import { DESIGN_PREVIEW_WRITE_MESSAGE } from '../../lib/design-preview';
 import { PreviewCommandSheet } from './PreviewCommandSheet';
+import { playSuccessHaptic } from '../../lib/haptics';
 
 const examples: Record<WebControlCommand, Record<string, unknown>> = {
   add_skill_progress:{ skill:'Logic', progressPercentage:10 },
@@ -23,7 +24,7 @@ export function AdvancedControlPanel({ stateVersion, designPreview = false }: { 
   const initial=useMemo(()=>JSON.stringify(examples[type],null,2),[type]); const [payload,setPayload]=useState(initial);
   const [message,setMessage]=useState(''); const [error,setError]=useState(false); const [busy,setBusy]=useState(false);
   function choose(next:WebControlCommand){setType(next);setPayload(JSON.stringify(examples[next],null,2));setMessage('')}
-  async function send(){if(designPreview){setMessage(DESIGN_PREVIEW_WRITE_MESSAGE);setError(true);return}setBusy(true);try{const parsed=JSON.parse(payload);const result=await submitCommand(buildWebControlCommand(type,parsed,stateVersion));setMessage(`${type.replaceAll('_',' ')} accepted · state v${result.stateVersion}`);setError(false)}catch(e){setMessage(e instanceof Error?e.message:'Command rejected');setError(true)}finally{setBusy(false)}}
+  async function send(){if(designPreview){setMessage(DESIGN_PREVIEW_WRITE_MESSAGE);setError(true);return}setBusy(true);try{const parsed=JSON.parse(payload);const result=await submitCommand(buildWebControlCommand(type,parsed,stateVersion));setMessage(`${type.replaceAll('_',' ')} accepted · state v${result.stateVersion}`);setError(false);playSuccessHaptic()}catch(e){setMessage(e instanceof Error?e.message:'Command rejected');setError(true)}finally{setBusy(false)}}
   if (designPreview) {
     return (
       <PreviewCommandSheet

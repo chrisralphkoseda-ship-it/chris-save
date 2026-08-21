@@ -68,7 +68,8 @@ test('tool discovery advertises honest annotations and OAuth security for every 
   const names = tools.map((tool) => tool.name);
   assert.deepEqual(names, [
     'get_my_saves', 'select_save', 'get_my_sim', 'get_history', 'get_tasks',
-    'preview_life_update', 'apply_life_update', 'set_need', 'add_skill_progress',
+    'create_task', 'complete_task',
+    'interpret_life_update', 'preview_life_update', 'apply_life_update', 'set_need', 'add_skill_progress',
     'update_profile', 'get_avatar_studio', 'save_avatar_revision'
   ]);
   for (const tool of tools) {

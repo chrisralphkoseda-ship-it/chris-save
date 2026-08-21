@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLiveSim } from '../live/LiveSimProvider';
 import {
-  Briefcase, CalendarBlank, ChartBar, ClockCounterClockwise, Coins, DiamondsFour,
-  GearSix, GlobeHemisphereWest, Heartbeat, House, Star, Trophy, UserCircle, UsersThree
+  Bell, Briefcase, CalendarBlank, ChartBar, ClockCounterClockwise, Coins, DiamondsFour,
+  DeviceMobile, FloppyDisk, GearSix, GlobeHemisphereWest, Heartbeat, House, Lightbulb,
+  MapTrifold, PawPrint, PlugsConnected, Star, Trophy, UserCircle, UsersThree
 } from '@phosphor-icons/react';
 
 const navItems = [
@@ -19,6 +20,16 @@ const navItems = [
   ['Calendar', '/calendar', CalendarBlank],
   ['Milestones', '/milestones', Trophy],
   ['Save History', '/history', ClockCounterClockwise],
+  ['Social', '/social', UsersThree],
+  ['Phone', '/phone', DeviceMobile],
+  ['Map', '/map', MapTrifold],
+  ['Home', '/home', House],
+  ['Pets', '/pets', PawPrint],
+  ['Integrations', '/integrations', PlugsConnected],
+  ['Saves', '/saves', FloppyDisk],
+  ['Suggestions', '/suggestions', Lightbulb],
+  ['Notifications', '/notifications', Bell],
+  ['Android', '/android', DeviceMobile],
   ['Settings', '/settings', GearSix]
 ] as const;
 

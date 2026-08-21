@@ -5,7 +5,10 @@ import { AppShell } from '../../components/shell/AppShell';
 
 export const metadata: Metadata = { title: 'Chris Save demo' };
 
-const sections = new Set<LiveSection>(['sim', 'needs', 'skills', 'aspiration', 'career', 'relationships', 'calendar', 'milestones', 'history', 'settings']);
+const sections = new Set<LiveSection>([
+  'sim', 'needs', 'skills', 'aspiration', 'career', 'relationships', 'calendar', 'milestones', 'history', 'settings',
+  'social', 'phone', 'map', 'home', 'pets', 'integrations', 'saves', 'suggestions', 'notifications', 'android'
+]);
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const { section } = await searchParams;

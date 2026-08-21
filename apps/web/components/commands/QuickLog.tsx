@@ -4,6 +4,7 @@ import { CheckCircle, Plus, ShieldCheck, X } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { applyQuickLog, previewQuickLog } from '../../lib/commands';
 import { DESIGN_PREVIEW_WRITE_MESSAGE } from '../../lib/design-preview';
+import { playSuccessHaptic } from '../../lib/haptics';
 import { CommandResultToast } from './CommandResultToast';
 import { PreviewCommandSheet } from './PreviewCommandSheet';
 
@@ -70,6 +71,7 @@ export function QuickLog({ stateVersion, designPreview = false }: { stateVersion
       setError(false);
       setText('');
       setPreview(null);
+      playSuccessHaptic();
     } catch (caught) {
       setMessage(caught instanceof Error ? caught.message : 'The confirmed life update could not be recorded.');
       setError(true);

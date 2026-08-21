@@ -69,7 +69,7 @@ test('previews a life update through the MCP-specific provenance route without w
     });
   }) as typeof fetch;
   const response = await handleChrisSaveMcpRequest(mcpRequest(rpc('tools/call', {
-    name: 'preview_life_update',
+    name: 'interpret_life_update',
     arguments: { text: 'I walked to work.', observedStateVersion: 8, idempotencyKey: 'preview-life-0001' }
   })), { config: TEST_CONFIG, verifier: TEST_VERIFIER, fetcher });
   const body = await response.json();
@@ -80,6 +80,62 @@ test('previews a life update through the MCP-specific provenance route without w
       text: 'I walked to work.', observedStateVersion: 8,
       idempotencyKey: 'preview-life-0001', mode: 'preview'
     }
+  }]);
+});
+
+test('maps a confirmed task into the strict idempotent planner contract', async () => {
+  const calls: Array<{ url: string; body: any }> = [];
+  const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(input), body: JSON.parse(String(init?.body)) });
+    return Response.json({
+      item: { id: '33333333-3333-4333-8333-333333333333', title: 'Pay council tax' },
+      receipt: { operation: 'create', sourceSurface: 'CHATGPT_MCP' },
+      idempotentReplay: false
+    });
+  }) as typeof fetch;
+  const response = await handleChrisSaveMcpRequest(mcpRequest(rpc('tools/call', {
+    name: 'create_task',
+    arguments: {
+      kind: 'bill', title: 'Pay council tax', notes: null,
+      dueAt: '2026-09-01T09:00:00.000Z', allDay: false, recurrence: 'monthly',
+      amountMinor: 12500, currency: 'GBP', idempotencyKey: 'planner-create-0001', confirmed: true
+    }
+  })), { config: TEST_CONFIG, verifier: TEST_VERIFIER, fetcher });
+  const body = await response.json();
+  assert.equal(body.result.structuredContent.result.receipt.sourceSurface, 'CHATGPT_MCP');
+  assert.deepEqual(calls, [{
+    url: 'https://web.test/api/planner',
+    body: {
+      kind: 'bill', title: 'Pay council tax', notes: null,
+      due_at: '2026-09-01T09:00:00.000Z', all_day: false, recurrence: 'monthly',
+      amount_minor: 12500, currency: 'GBP', idempotencyKey: 'planner-create-0001', requireReceipt: true
+    }
+  }]);
+});
+
+test('requires a receipt-backed planner completion path', async () => {
+  const calls: Array<{ url: string; body: any }> = [];
+  const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(input), body: JSON.parse(String(init?.body)) });
+    return Response.json({
+      item: { id: '33333333-3333-4333-8333-333333333333', status: 'completed' },
+      receipt: { operation: 'complete', sourceSurface: 'CHATGPT_MCP' },
+      idempotentReplay: false
+    });
+  }) as typeof fetch;
+  const response = await handleChrisSaveMcpRequest(mcpRequest(rpc('tools/call', {
+    name: 'complete_task',
+    arguments: {
+      taskId: '33333333-3333-4333-8333-333333333333',
+      idempotencyKey: 'planner-complete-0001',
+      confirmed: true
+    }
+  })), { config: TEST_CONFIG, verifier: TEST_VERIFIER, fetcher });
+  const body = await response.json();
+  assert.equal(body.result.structuredContent.result.receipt.operation, 'complete');
+  assert.deepEqual(calls, [{
+    url: 'https://web.test/api/planner/33333333-3333-4333-8333-333333333333',
+    body: { action: 'complete', idempotencyKey: 'planner-complete-0001', requireReceipt: true }
   }]);
 });
 

@@ -13,6 +13,7 @@ export function applyPreferenceDom(preferences: PreferenceRecord) {
   root.dataset.themeMode = model.themeMode;
   root.dataset.font = model.font;
   root.dataset.accent = model.accent;
+  root.dataset.haptics = String(preferences.haptics_enabled);
   root.dataset.reduceMotion = model.reduceMotion;
   root.style.setProperty('--account-accent', model.themeColor);
   root.style.colorScheme = model.theme;

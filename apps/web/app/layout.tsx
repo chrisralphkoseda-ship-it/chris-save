@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#071b3f', colorScheme: 'light dark' };
 
-const appearanceScript = `(()=>{try{const raw=localStorage.getItem('chris-save-appearance-v1');const p=raw?JSON.parse(raw):{};const mode=['light','dark'].includes(p.theme_mode)?p.theme_mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const root=document.documentElement;root.dataset.theme=mode;root.dataset.themeMode=p.theme_mode||'system';root.dataset.font=p.font_choice||'nunito';root.dataset.accent=p.accent_choice||'emerald';root.dataset.reduceMotion=String(Boolean(p.reduce_motion));root.style.colorScheme=mode;}catch{}})();`;
+const appearanceScript = `(()=>{try{const raw=localStorage.getItem('chris-save-appearance-v1');const p=raw?JSON.parse(raw):{};const mode=['light','dark'].includes(p.theme_mode)?p.theme_mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const root=document.documentElement;root.dataset.theme=mode;root.dataset.themeMode=p.theme_mode||'system';root.dataset.font=p.font_choice||'nunito';root.dataset.accent=p.accent_choice||'emerald';root.dataset.haptics=String(Boolean(p.haptics_enabled));root.dataset.reduceMotion=String(Boolean(p.reduce_motion));root.style.colorScheme=mode;}catch{}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

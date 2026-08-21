@@ -6,10 +6,11 @@ import { CommandResultToast } from './CommandResultToast';
 import { PencilSimple, X } from '@phosphor-icons/react';
 import { DESIGN_PREVIEW_WRITE_MESSAGE } from '../../lib/design-preview';
 import { PreviewCommandSheet } from './PreviewCommandSheet';
+import { playSuccessHaptic } from '../../lib/haptics';
 
 export function NeedEditor({ needs, stateVersion, designPreview = false }: { needs:DashboardNeed[]; stateVersion:number; designPreview?: boolean }) {
   const [open,setOpen]=useState(false); const [values,setValues]=useState(()=>Object.fromEntries(needs.map(n=>[n.key,n.value]))); const [message,setMessage]=useState(''); const [error,setError]=useState(false); const [busy,setBusy]=useState<string|null>(null);
-  async function save(key:string){if(designPreview){setMessage(DESIGN_PREVIEW_WRITE_MESSAGE);setError(true);return}setBusy(key);try{const result=await submitCommand(buildNeedCommand({need:key,value:Number(values[key]),observedStateVersion:stateVersion,idempotencyKey:`web-${key}-${crypto.randomUUID()}`}));setMessage(`${key.charAt(0).toUpperCase()+key.slice(1)} updated · state v${result.stateVersion}`);setError(false);}catch(e){setMessage(e instanceof Error?e.message:'Update rejected');setError(true);}finally{setBusy(null)}}
+  async function save(key:string){if(designPreview){setMessage(DESIGN_PREVIEW_WRITE_MESSAGE);setError(true);return}setBusy(key);try{const result=await submitCommand(buildNeedCommand({need:key,value:Number(values[key]),observedStateVersion:stateVersion,idempotencyKey:`web-${key}-${crypto.randomUUID()}`}));setMessage(`${key.charAt(0).toUpperCase()+key.slice(1)} updated · state v${result.stateVersion}`);setError(false);playSuccessHaptic();}catch(e){setMessage(e instanceof Error?e.message:'Update rejected');setError(true);}finally{setBusy(null)}}
   if (designPreview) {
     return (
       <PreviewCommandSheet

@@ -8,8 +8,10 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r build",
+    "verify": "pnpm verify:workspace && pnpm verify:edge && pnpm verify:mcp-domain && pnpm verify:secrets && pnpm --filter @chris-save/mcp verify",
     "verify:workspace": "node scripts/verify-workspace.mjs",
     "verify:edge": "node scripts/sync-edge-shared.mjs --check",
-    "verify:mcp-domain": "node scripts/sync-mcp-domain.mjs --check"
+    "verify:mcp-domain": "node scripts/sync-mcp-domain.mjs --check",
+    "verify:secrets": "node scripts/verify-no-secrets.mjs"
   }
 }

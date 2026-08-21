@@ -3,6 +3,7 @@
 import { Archive, CalendarCheck, Check, CurrencyGbp, Plus, Repeat } from '@phosphor-icons/react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { getBrowserAccessToken } from '../../lib/auth';
+import { playSuccessHaptic } from '../../lib/haptics';
 import { mergeOpenPlannerItem, plannerDraftToPayload, sortPlannerItems, type PlannerDraft, type PlannerItem } from '../../lib/private-alpha';
 import { Panel } from '../common/Panel';
 
@@ -39,11 +40,12 @@ export function PlannerPanel({ designPreview = false }: { designPreview?: boolea
       const token = await getBrowserAccessToken();
       if (!token) throw new Error('Your sign-in has expired.');
       const payload = plannerDraftToPayload(draft, timeZone);
-      const response = await fetch('/api/planner', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const response = await fetch('/api/planner', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, idempotencyKey: `web-planner-create-${crypto.randomUUID()}` }) });
       const body = await response.json();
       if (!response.ok) throw new Error(body?.error ?? 'Planner item could not be created.');
       setItems((current) => sortPlannerItems([...current, body.item], serverTime));
       setDraft(emptyDraft()); setOpen(false); setStatus('Planner item created.');
+      playSuccessHaptic();
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Planner item could not be created.'); }
     finally { setBusy(false); }
   }
@@ -59,6 +61,7 @@ export function PlannerPanel({ designPreview = false }: { designPreview?: boolea
       if (!response.ok) throw new Error(body?.error ?? 'Planner item could not be updated.');
       setItems((current) => mergeOpenPlannerItem(current, body.item, new Date().toISOString()));
       setStatus(action === 'complete' ? 'Completion recorded.' : 'Item archived.');
+      playSuccessHaptic();
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Planner item could not be updated.'); }
     finally { setBusy(false); }
   }

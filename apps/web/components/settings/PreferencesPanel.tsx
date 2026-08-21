@@ -3,6 +3,7 @@
 import { PaintBrush, SpeakerHigh } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { getBrowserAccessToken } from '../../lib/auth';
+import { playSuccessHaptic } from '../../lib/haptics';
 import { DEFAULT_PREFERENCES, preferencesToRequest, type PreferenceRecord } from '../../lib/private-alpha';
 import { Panel } from '../common/Panel';
 import { applyPreferenceDom, PREFERENCE_EVENT } from './PreferenceRuntime';
@@ -43,6 +44,7 @@ export function PreferencesPanel({ designPreview = false }: { designPreview?: bo
       if (!response.ok) throw new Error(body?.error ?? 'Preferences could not be saved.');
       change(body.preferences);
       setStatus('Appearance preferences saved.');
+      playSuccessHaptic();
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Preferences could not be saved.'); }
     finally { setBusy(false); }
   }

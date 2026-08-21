@@ -137,26 +137,101 @@ export function createChrisSaveMcpServer({
 
   server.registerTool('get_tasks', {
     title: 'Get private tasks',
-    description: 'Read the authenticated owner\'s private planner items. This tool only reads; planner writes are withheld until provenance and idempotency migrations are verified.',
+    description: 'Read the authenticated owner\'s private planner items. Receipt-backed write tools fail closed until their provenance and idempotency migration is available.',
     annotations: readAnnotations,
     _meta: oauthMeta(config, 'Reading private tasks…', 'Tasks loaded')
   }, async () => run('Private planner loaded.', () => api.request('/api/planner')));
 
-  server.registerTool('preview_life_update', {
-    title: 'Preview a life update',
-    description: 'Interpret a user-authored life update without writing. Returns retained evidence, only explicitly grounded canonical proposals, a stable idempotencyKey, occurredAt, and stateVersion for later confirmation.',
+  const taskInput = z.object({
+    kind: z.enum(['task', 'routine', 'bill']),
+    title: z.string().trim().min(1).max(120),
+    notes: z.string().max(1000).nullable().default(null),
+    dueAt: isoDateTime.nullable().default(null),
+    allDay: z.boolean().default(false),
+    recurrence: z.enum(['none', 'daily', 'weekly', 'monthly']).default('none'),
+    amountMinor: z.number().int().nonnegative().nullable().default(null)
+      .describe('Exact amount in minor currency units, such as pence. Never infer it.'),
+    currency: z.string().regex(/^[A-Z]{3}$/).nullable().default(null),
+    idempotencyKey,
+    confirmed: confirmation
+  }).strict().superRefine((value, context) => {
+    if (value.recurrence !== 'none' && !value.dueAt) {
+      context.addIssue({ code: 'custom', path: ['dueAt'], message: 'Repeating items require a due date.' });
+    }
+    if (value.kind === 'routine' && (!value.dueAt || value.recurrence === 'none')) {
+      context.addIssue({ code: 'custom', path: ['recurrence'], message: 'Routines require a due date and recurrence.' });
+    }
+    if (value.kind === 'bill' && !value.dueAt) {
+      context.addIssue({ code: 'custom', path: ['dueAt'], message: 'Bills require a due date.' });
+    }
+    if ((value.amountMinor === null) !== (value.currency === null)) {
+      context.addIssue({ code: 'custom', path: ['amountMinor'], message: 'Amount and currency must be supplied together.' });
+    }
+  });
+
+  server.registerTool('create_task', {
+    title: 'Create a private task',
+    description: 'Create an authenticated private task, routine, or bill after the user confirms every field. Money is supplied as exact minor units. Returns an idempotent write receipt with server-derived provenance.',
+    inputSchema: taskInput,
+    annotations: writeAnnotations,
+    _meta: oauthMeta(config, 'Creating confirmed task…', 'Task created')
+  }, async ({ confirmed: _confirmed, dueAt, amountMinor, ...input }) => run('Confirmed planner creation processed.', () => api.request('/api/planner', {
+    method: 'POST',
+    body: jsonBody({
+      kind: input.kind,
+      title: input.title,
+      notes: input.notes,
+      due_at: dueAt,
+      all_day: input.allDay,
+      recurrence: input.recurrence,
+      amount_minor: amountMinor,
+      currency: input.currency,
+      idempotencyKey: input.idempotencyKey,
+      requireReceipt: true
+    })
+  })));
+
+  server.registerTool('complete_task', {
+    title: 'Complete a private task',
+    description: 'Complete one owned private planner item after explicit user confirmation. Completion is idempotent; repeating items advance according to the owner timezone and return a receipt.',
     inputSchema: {
-      text: z.string().trim().min(1).max(4000),
-      observedStateVersion: z.number().int().nonnegative(),
-      idempotencyKey: idempotencyKey.optional(),
-      occurredAt: isoDateTime.optional()
+      taskId: z.string().uuid().describe('Planner item id returned by get_tasks or create_task.'),
+      idempotencyKey,
+      confirmed: confirmation
     },
+    annotations: writeAnnotations,
+    _meta: oauthMeta(config, 'Completing confirmed task…', 'Task completion recorded')
+  }, async ({ taskId, idempotencyKey: key }) => run('Confirmed task completion processed.', () => api.request(`/api/planner/${encodeURIComponent(taskId)}`, {
+    method: 'PATCH',
+    body: jsonBody({ action: 'complete', idempotencyKey: key, requireReceipt: true })
+  })));
+
+  const lifeUpdatePreviewInput = {
+    text: z.string().trim().min(1).max(4000),
+    observedStateVersion: z.number().int().nonnegative(),
+    idempotencyKey: idempotencyKey.optional(),
+    occurredAt: isoDateTime.optional()
+  };
+  const interpretLifeUpdate = async (input: z.infer<z.ZodObject<typeof lifeUpdatePreviewInput>>) => run(
+    'Life update preview ready; no write was made.',
+    () => api.request('/api/mcp/interpret-event', { method: 'POST', body: jsonBody({ ...input, mode: 'preview' }) })
+  );
+
+  server.registerTool('interpret_life_update', {
+    title: 'Interpret a life update',
+    description: 'Interpret a user-authored life update without writing. Returns retained evidence, only explicitly grounded canonical proposals, a stable idempotencyKey, occurredAt, and stateVersion for later confirmation.',
+    inputSchema: lifeUpdatePreviewInput,
     annotations: readAnnotations,
     _meta: oauthMeta(config, 'Previewing life update…', 'Preview ready')
-  }, async (input) => run('Life update preview ready; no write was made.', () => api.request('/api/mcp/interpret-event', {
-    method: 'POST',
-    body: jsonBody({ ...input, mode: 'preview' })
-  })));
+  }, interpretLifeUpdate);
+
+  server.registerTool('preview_life_update', {
+    title: 'Preview a life update (compatibility alias)',
+    description: 'Compatibility alias for interpret_life_update. Preview a user-authored life update without writing; prefer interpret_life_update for new calls.',
+    inputSchema: lifeUpdatePreviewInput,
+    annotations: readAnnotations,
+    _meta: oauthMeta(config, 'Previewing life update…', 'Preview ready')
+  }, interpretLifeUpdate);
 
   server.registerTool('apply_life_update', {
     title: 'Apply a confirmed life update',

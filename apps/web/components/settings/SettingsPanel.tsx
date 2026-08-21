@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, LinkSimple, OpenAiLogo, PencilSimple, ShieldCheck } from '@phosphor-icons/react';
+import { Check, Copy, DownloadSimple, LinkSimple, OpenAiLogo, PencilSimple, ShieldCheck, Trash } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,6 +14,8 @@ import { PreferencesPanel } from './PreferencesPanel';
 export function SettingsPanel({ state, designPreview = false }: { state: any; designPreview?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [accountStatus, setAccountStatus] = useState('');
   const { account } = useLiveSim();
   const router = useRouter();
   async function signOut() {
@@ -34,6 +36,42 @@ export function SettingsPanel({ state, designPreview = false }: { state: any; de
     } catch {
       setCopied(false);
     }
+  }
+  async function exportAccount() {
+    if (designPreview) return;
+    setBusy(true); setAccountStatus('Preparing your private export…');
+    try {
+      const client = await getBrowserSupabaseClient();
+      const { data } = await client?.auth.getSession() ?? { data: { session: null } };
+      if (!data.session?.access_token) throw new Error('Sign in again before exporting your account.');
+      const response = await fetch('/api/account/export', { headers: { authorization: `Bearer ${data.session.access_token}` }, cache: 'no-store' });
+      if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? 'Export failed.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = 'chris-save-export.json'; anchor.click();
+      URL.revokeObjectURL(url);
+      setAccountStatus('Export downloaded to this device.');
+    } catch (error) { setAccountStatus(error instanceof Error ? error.message : 'Export failed.'); }
+    finally { setBusy(false); }
+  }
+  async function deleteAccount() {
+    if (designPreview || deletePhrase !== 'DELETE MY CHRIS SAVE') return;
+    setBusy(true); setAccountStatus('Deleting your account…');
+    try {
+      const client = await getBrowserSupabaseClient();
+      const { data } = await client?.auth.getSession() ?? { data: { session: null } };
+      if (!data.session?.access_token) throw new Error('Sign in again before deleting your account.');
+      const response = await fetch('/api/account/delete', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${data.session.access_token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ confirmation: deletePhrase })
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error ?? 'Account deletion failed.');
+      await client?.auth.signOut({ scope: 'local' });
+      router.replace('/login'); router.refresh();
+    } catch (error) { setAccountStatus(error instanceof Error ? error.message : 'Account deletion failed.'); setBusy(false); }
   }
   return (
     <div className="settings-sections">
@@ -61,6 +99,15 @@ export function SettingsPanel({ state, designPreview = false }: { state: any; de
         <div><dt>Build</dt><dd><code>{PUBLIC_BUILD_SHA.slice(0, 12)}</code></dd></div>
       </dl>
       <button className="command-primary settings-signout" type="button" disabled={designPreview||busy} onClick={signOut}>{busy ? 'Signing out…' : designPreview ? 'Sign-out unavailable in preview' : 'Sign out'}</button>
+    </Panel>
+    <Panel title="YOUR DATA" className="detail-panel account-data-panel">
+      <h2>Export or delete your account</h2>
+      <p>Export first if you want a copy. Deletion removes the authentication account and cascading Chris Save records; it cannot be undone from this screen.</p>
+      <div className="account-data-links"><Link href="/privacy">Privacy</Link><Link href="/security">Security</Link><Link href={designPreview ? '/demo?section=saves' : '/saves'}>Save status</Link><Link href={designPreview ? '/demo?section=integrations' : '/integrations'}>Connections</Link></div>
+      <button className="account-export" type="button" disabled={designPreview||busy} onClick={exportAccount}><DownloadSimple size={17}/>Download JSON export</button>
+      <label className="account-delete-confirm">Type <strong>DELETE MY CHRIS SAVE</strong> to enable permanent deletion<input value={deletePhrase} disabled={designPreview||busy} onChange={(event) => setDeletePhrase(event.target.value)} autoComplete="off"/></label>
+      <button className="account-delete" type="button" disabled={designPreview||busy||deletePhrase !== 'DELETE MY CHRIS SAVE'} onClick={deleteAccount}><Trash size={17}/>Delete account permanently</button>
+      {accountStatus ? <p className="settings-inline-status" role="status">{accountStatus}</p> : null}
     </Panel>
     </div>
   );

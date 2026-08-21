@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { CloudCheck, FastForward, MapPin, Pause, Play, Sun } from '@phosphor-icons/react';
+import Link from 'next/link';
+import { CalendarBlank, CloudCheck, DeviceMobile, FastForward, GearSix, House, MapPin, Pause, Play, Sun } from '@phosphor-icons/react';
 import { useLiveSim } from '../live/LiveSimProvider';
 import { AvatarView } from '../avatar/AvatarView';
 
@@ -33,6 +34,12 @@ export function BottomDock() {
         <div><CloudCheck size={19} weight="duotone" aria-hidden="true" /><span>{designPreview ? 'Local preview' : syncLabel}</span></div>
         {designPreview ? <><div><Sun size={19} weight="duotone" aria-hidden="true" /><span>24°C</span></div><div><MapPin size={19} weight="duotone" aria-hidden="true" /><span>Willow Creek</span></div></> : <strong>Last synced</strong>}
       </div>
+      <nav className="mobile-nav" aria-label="Mobile primary navigation">
+        <Link href={designPreview ? '/demo' : '/dashboard'}><House size={21} weight="duotone"/><span>Home</span></Link>
+        <Link href={designPreview ? '/demo?section=phone' : '/phone'}><DeviceMobile size={21} weight="duotone"/><span>Phone</span></Link>
+        <Link href={designPreview ? '/demo?section=calendar' : '/calendar'}><CalendarBlank size={21} weight="duotone"/><span>Planner</span></Link>
+        <Link href={designPreview ? '/demo?section=settings' : '/settings'}><GearSix size={21} weight="duotone"/><span>Settings</span></Link>
+      </nav>
     </footer>
   );
 }

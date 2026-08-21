@@ -29,6 +29,7 @@ import { useLiveSim } from '../live/LiveSimProvider';
 import { AvatarControls, type AvatarStudioTab } from './AvatarControls';
 import { AvatarOutfitRail } from './AvatarOutfitRail';
 import { AvatarPreview } from './AvatarPreview';
+import { playSuccessHaptic } from '../../lib/haptics';
 import { AvatarView } from './AvatarView';
 
 type Draft = { avatar: AvatarConfig; profile: AvatarProfile; outfits: AvatarOutfit[]; activeOutfitKey: string };
@@ -200,6 +201,7 @@ export function AvatarStudio({ vm, state, designPreview = false }: { vm: Dashboa
       setSaved(cloneDraft(draft)); setPast([]); setFuture([]);
       setRevisions((items) => [{ id: result.revisionId ?? result.eventIds?.[0] ?? crypto.randomUUID(), revision: nextRevision, sourceSurface: result.sourceSurface ?? 'WEB', stateVersion: nextStateVersion, createdAt: new Date().toISOString() }, ...items].slice(0, 12));
       setNotice(result.idempotentReplay ? 'This exact revision was already saved; no duplicate was created.' : 'Your avatar, outfits, and identity now share one canonical save.');
+      playSuccessHaptic();
       await refreshAccount();
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'The Avatar Studio could not be saved.';
